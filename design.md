@@ -50,6 +50,7 @@
 | Activity      | 活动           |                        |
 | Pause         | 挂起           |                        |
 | Resume        | 重新激活       |                        |
+| Rule          | 策略           |                        |
 
 ##3. 设计目标
 
@@ -130,7 +131,52 @@ protected void onResumme() {
 3. 负责存储的```NStorage```模块
 
 ###5-1. ```NLog```模块
+**暴露的主要接口**
 
-###5-2. ```NTracker```模块
+```java
+/**
+ * 初始化NLog
+ * @param context 上下文
+ * @param params 参数集合
+ */
+public void init(Context context, Object... params)
+```
 
-###5-3. ```NStorage```模块
+**params** 说明
+
+| 参数             | 说明                | 备注  |
+| --------------- | ------------------- | ------|
+| ruleUrl         | 云端策略存放的路径     |       |
+| ruleExpires     | 策略文件过期时间       |单位：天|
+| onlywifi        | 只在wifi环境下发送    |       |
+| sendInterval    | 重发数据周期          |单位：毫秒|
+| sendIntervalWifi| 在wifi环境下的重发周期 |单位：毫秒|
+| sessionTimeout  | 会话超时时间          |单位：秒|
+| storageExpires  | 离线数据过期时间       |单位：天|
+
+```java
+    /**
+     * 执行命令
+     * @param cmd 命令，"<追踪器名>.<方法名>"
+     * @param params 参数列表
+     * @return 返回get命令结果
+     */
+    public Object cmd(String cmd, Object... params) 
+```
+
+**cmd** 说明
+
+| 参数             | 说明                | 备注  |
+| --------------- | ------------------- | ------|
+| "set"           | 设置字段             |       |
+| "get"           | 获取字段             |       |
+| "send"          | 发送数据             |       |
+
+**cmd** 为 **send** 说明
+
+| 参数             | 说明                | 备注  |
+| --------------- | ------------------- | ------|
+| "appview"       | 激活                |       |
+| "event"         | 事件                |       |
+| "timing"        | 耗时                |       |
+| "exception"     | 异常                |       |
