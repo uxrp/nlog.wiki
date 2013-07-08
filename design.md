@@ -180,3 +180,25 @@ public void init(Context context, Object... params)
 | "event"         | 事件                |       |
 | "timing"        | 耗时                |       |
 | "exception"     | 异常                |       |
+
+
+###5-2. 主要流程
+
+####5-2-1. 启动流程
+
+**检查策略文件**
+
+* (不存在)
+  [使用默认策略]
+
+* (已过期)
+  [请求策略文件]
+  [使用默认策略]
+
+* (未过期)
+  [使用云策略]
+  [开始数据收集]
+
+####5-2-2. 发送流程图
+
+![发送流程图](http://uxrp.github.io/nlog/document/report.png?1)
