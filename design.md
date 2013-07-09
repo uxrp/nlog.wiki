@@ -144,15 +144,16 @@ public void init(Context context, Object... params)
 
 **params** 说明
 
-| 参数             | 说明                | 备注  |
-| --------------- | ------------------- | ------|
-| ruleUrl         | 云端策略存放的路径     |       |
-| ruleExpires     | 策略文件过期时间       |单位：天|
-| onlywifi        | 只在wifi环境下发送    |       |
-| sendInterval    | 重发数据周期          |单位：毫秒|
-| sendIntervalWifi| 在wifi环境下的重发周期 |单位：毫秒|
-| sessionTimeout  | 会话超时时间          |单位：秒|
-| storageExpires  | 离线数据过期时间       |单位：天|
+| 参数             | 说明                | 单位  | 默认值 |
+| --------------- | ------------------- | ------|-------|
+| ruleUrl         | 云端策略存放的路径     |       |      |
+| ruleExpires     | 策略文件过期时间       |天    | 2     |
+| onlywifi        | 只在wifi环境下发送    |bool   | false |
+| sendInterval    | 重发数据周期          |秒     | 120   |
+| sendIntervalWifi| 在wifi环境下的重发周期 |秒     | 60    |
+| sessionTimeout  | 会话超时时间          |秒     | 30    |
+| storageExpires  | 离线数据过期时间       |天     | 10   |
+| sampleRate      | 各个Tracker的抽样率   | <Map> | 全部1 |
 
 ```java
     /**
@@ -163,6 +164,7 @@ public void init(Context context, Object... params)
      */
     public Object cmd(String cmd, Object... params) 
 ```
+详细接口文档参考：[api文档](api)
 
 **cmd** 说明
 
