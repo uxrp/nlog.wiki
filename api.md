@@ -115,13 +115,13 @@ public static void follow(Context context)
 ```java
 @Override
 protected void onPause() {
-	super.onPause();
-	NLog.follow(this);
+    super.onPause();
+    NLog.follow(this);
 }
 
 @Override
 protected void onResume() {
-	super.onResume();
-	NLog.follow(this);
+    super.onResume();
+    NLog.follow(this);
 }
 ```
