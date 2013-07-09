@@ -68,7 +68,6 @@ NLog.init(this,
 | "exception"     | 异常                |threadName,description,fatal|
 
 **例如**
-
 ```java
 @Override
 protected void onCreate(Bundle savedInstanceState) {
@@ -98,5 +97,31 @@ protected void onCreate(Bundle savedInstanceState) {
     }
     NLog.follow(this);
     ...
+}
+```
+### 追踪Activity生命周期 follow()
+
+![Activity生命周期](http://uxrp.github.io/nlog/document/activity_lifecycle.png)
+
+```java
+/**
+ * Activity生命周期发生改变 需要在每个Activity的onResume()和onPause()方法中调用，监听session变化
+ * 能够追踪的方法有：onCreate、onStart、onResume、onPause、onStop、onDestroy、onRestart
+ */
+public static void follow(Context context)
+```
+
+**例如**
+```java
+@Override
+protected void onPause() {
+	super.onPause();
+	NLog.follow(this);
+}
+
+@Override
+protected void onResume() {
+	super.onResume();
+	NLog.follow(this);
 }
 ```
