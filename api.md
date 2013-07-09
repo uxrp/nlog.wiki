@@ -1,303 +1,102 @@
 #API
 
-##1. NLog
+## 核心API
+
+### 初始化 init()
 
 ```java
-    public final class NLog
+/**
+ * 初始化NLog
+ * @param context 上下文
+ * @param params 参数集合
+ */
+public void init(Context context, Object... params)
 ```
 
-###1-1. property context [get]
+**params** 说明
 
+| 参数             | 说明                | 单位  | 默认值 |取值范围|
+| --------------- | -------------------| ------|------:|-------|
+| ruleUrl         | 云端策略存放的路径     |       |null   |       |
+| ruleExpires     | 策略文件过期时间       |天     | 2     |       |
+| onlywifi        | 只在wifi环境下发送    |bool   | false |       |
+| sendMaxLength   | 单次发送最大的包长度   |KB     | 200   |2-500 |
+| sendInterval    | 重发数据周期          |秒     | 120   |30-600 |
+| sendIntervalWifi| 在wifi环境下的重发周期 |秒     | 60    |30-600 |
+| sessionTimeout  | 会话超时时间          |秒     | 30    |30-120 |
+| storageExpires  | 离线数据过期时间       |天     | 10    |2-30  |
+| sampleRate      | 各个Tracker的抽样率   |浮点数  |[1...] |0-1    |
+
+
+**例如**
 ```java
-    /**
-     * 获取设备上下文
-     */
-    public Context getContext()
+NLog.init(this, 
+    "ruleUrl=", "http://hunter.duapp.com/nlog/demo.rule.js", // 策略文件存放地址
+    "ruleExpires=", "5", // 策略文件失效时间，5天
+    "sampleRate=", NLog.buildMap("pv=", 1, "speed=", 0.5) // pv全样本、speed抽50%
+);
 ```
 
-###1-2. property startTime [get]
+### 执行采集命令 cmd()
 
 ```java
     /**
-     * 采集模块启动的时间
-     */
-    public Long getStartTime()
-```
-
-###1-3. property sessionTimeout [get|set]
-
-```java
-    /**
-     * 设置session超时时间
-     * @param context 上下文
-     * @param value 超时时间，单位：秒，默认30
-     */
-    public static void setSessionTimeout(Context context, Integer value)
-    /**
-     * 设置session超时时间
-     * @param value 超时时间，单位：秒，默认30
-     */
-    public void setSessionTimeout(Integer value)
-    /**
-     * 获取session超时时间
-     * @param context 上下文
-     * @return 返回session超时时间
-     */
-    public static Integer getSessionTimeout(Context context)
-    /**
-     * 获取session超时时间
-     * @return 返回session超时时间，单位：秒
-     */
-    public Integer getSessionTimeout()
-```
-
-###1-4. timestamp() 
-
-```java
-    /**
-     * 获取时间戳 
-     * @return 返回差值
-     */
-    public Long timestamp() 
-    /**
-     * 获取时间戳 
-     * @param context 上下文
-     * @param now 当前时间
-     * @return 返回差值
-     */
-    public static Long timestamp(Context context)
-```
-
-###1-5. property sessionId [get]
-
-```java
-    /**
-     * 会话id, 当前时间毫秒36进制+随机数
-     */
-    public String getSessionId()
-```
-
-###1-5. property getSessionSeq [get]
-
-```java
-    /**
-     * 当前第几次会话
-     */
-    public Integer getSessionSeq()
-    public static Integer getSessionSeq(Context context) 
-```
-
-###1-7. property debug [get|set]
-
-```java
-    /**
-     * 是否处于debug状态
-     */
-    public void setDebug(Boolean debug) 
-    public static void setDebug(Context context, Boolean debug) 
-    public Boolean getDebug() 
-    public static Boolean getDebug(Context context)
-```
-
-###1-8. property randomSeed [get]
-
-```java
-    /**
-     * 固定随机数，用于计算采样率
-     */
-    public static Double getRandomSeed()
-```
-
-###1-9. buildMap()
-
-```java
-    /**
-     * 将参数数组转换成字典，为了简化调用方式
-     * @param params 参数列表
-     * @param offset 起始位置
-     * @return 返回key-value集合
-     */
-    public static Map<String, Object> buildMap(Object[] params, Integer offset) 
-    /**
-     * 将参数数组转换成字典
-     * @param params 参数列表
-     * @return 返回key-value集合
-     */
-    public static Map<String, Object> buildMap(Object... params) 
-```
-
-###1-10. merge()
-
-```java
-    /**
-     * 合并两个map
-     * @param a map1
-     * @param b map2
-     * @return 返回合并后的map
-     */
-    public static Map<String, Object> merge(Map<String, Object> a, Map<String, Object> b)
-```
-
-###1-11. getInstance()
-
-```java
-    /**
-     * 获取NLog实例
-     * @param context 设备上下文
-     */
-    public static NLog getInstance(Context context)
-```
-
-###1-11. getTracker()
-
-```java
-    /**
-     * 获取追踪器
-     * @param name 追踪器名称
-     */
-    public NTracker getTracker(String name) 
-    /**
-     * 获取追踪器
-     * @param context 上下文
-     * @param name 追踪器名称
-     */
-    public static NTracker getTracker(Context context, String name)
-```
-
-###1-12. property onlywifi [get|set]
-
-```java
-    /**
-     * 是否只在wifi网络情况下上报数据
-     */
-    public void setOnlywifi(Boolean value) 
-    public static void setOnlywifi(Context context, Boolean value)
-```
-
-###1-13. cmd()
-
-```java
-    /**
-     * 执行命令
+     * 执行命令，调用简单，具有容错性
      * @param cmd 命令，"<追踪器名>.<方法名>"
      * @param params 参数列表
      * @return 返回get命令结果
      */
     public Object cmd(String cmd, Object... params) 
-    /**
-     * 执行命令
-     * @param context 设备上下文
-     * @param cmd 命令，"<追踪器名>.<方法名>"
-     * @param params 参数列表
-     * @return 返回get命令结果
-     */
-    public static Object cmd(Context context, String cmd, Object... params) 
 ```
+详细接口文档参考：[api文档](api)
 
-###1-14. property sendInterval [get|set]
+**cmd** 说明
+
+| 参数             | 说明                | 备注  |
+| --------------- | ------------------- | ------|
+| "set"           | 设置字段             |       |
+| "get"           | 获取字段             |       |
+| "send"          | 发送数据             |       |
+
+**cmd** 为 **send** 说明
+
+| 参数             | 说明                | 备注  |
+| --------------- | ------------------- | ------|
+| "appview"       | 激活                |       |
+| "event"         | 事件                |category,action,label,value|
+| "timing"        | 耗时                |category,var,value,label|
+| "exception"     | 异常                |threadName,description,fatal|
+
+**例如**
 
 ```java
-    /**
-     * 重发数据的时间间隔
-     */
-    public void setSendInterval(Integer value)
-    public static void setSendInterval(Context context, Integer value)
-```
-
-###1-15. property sendIntervalWifi [get|set]
-
-```java
-    /**
-     * wifi环境下重发数据的时间间隔
-     */
-    public void setSendIntervalWifi(Integer value)
-    public static void setSendIntervalWifi(Context context, Integer value)
-```
-
-###1-16. follow()
-
-```java
-    /**
-     * Activity生命周期发生改变
-     * @param context
-     */
-    public static void follow(Context context)
-```
-
-###1-17. report()
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
     
-```java
-    /**
-     * 上报数据
-     * @param trackerName 追踪器名称
-     * @param fields 公共字段
-     * @param data 上报数据
-     */
-    public void report(String trackerName, Map<String, Object> fields, Map<String, Object> data) 
-```
-
-###1-18. on()
-
-```java
-    /**
-     * 绑定事件
-     * @param eventName 事件名
-     * @param callback 回调函数类
-     */
-    public void on(String eventName, EventListener callback)
-    /**
-     * 绑定事件
-     * @param context 上下文
-     * @param eventName 事件名
-     * @param callback 回调函数类
-     */
-    public static void on(Context context, String eventName, EventListener callback)
-```
-
-###1-19. un()
-
-```java
-    /**
-     * 注销事件绑定
-     * @param eventName 事件名
-     * @param callback 回调函数类
-     */
-    public void un(String eventName, EventListener callback)
-
-    /**
-     * 注销事件绑定
-     * @param context 上下文
-     * @param eventName 事件名
-     * @param callback 回调函数类
-     */
-    public static void un(Context context, String eventName, EventListener callback)
-```
-
-###1-20. fire()
-
-```java
-    /**
-     * 派发事件
-     * @param eventName 事件名
-     * @param params 参数列表
-     */
-    public void fire(String eventName, Object... params) 
-    /**
-     * 派发事件
-     * @param context 上下文
-     * @param eventName 事件名
-     * @param params 参数列表
-     */
-    public static void fire(Context context, String eventName, Object... params)
-```
-
-###1-21. buildPost
+    TelephonyManager tm = (TelephonyManager)this.getSystemService(Context.TELEPHONY_SERVICE);
+    deviceId = tm.getDeviceId();
     
-```java
-    /**
-     * 获得post的数据，建值进行url编码
-     * @param map 参数集合
-     * @return 返回url参数字符串
-     */
-    public static String buildPost(Map<String, Object> map)
+    if (applicationContext == null) { // 初始化 // 注意onCreate可能被调用多次，这个判断是必须的
+        applicationContext = this.getApplicationContext();
+        NLog.init(this, 
+                "ruleUrl=", "http://hunter.duapp.com/nlog/demo.rule.js", // 策略文件存放地址
+                "ruleExpires=", 5 // 策略文件失效时间 // 单位：天
+        );
+        
+        NLog.cmd("pv.start",
+                "postUrl=", "http://hunter.duapp.com/command/?command=nlog-post&channel=demo",
+                "cuid=", deviceId
+        );
+        
+        NLog.on("createSession", new NLog.EventListener() {
+            @Override
+            public void onHandler(Map<String, Object> map) {
+                NLog.cmd("pv.send", "appview"); // 发送appview消息
+            }
+        });
+    }
+    NLog.follow(this);
+    ...
+}
 ```
