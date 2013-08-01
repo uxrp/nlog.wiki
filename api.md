@@ -125,3 +125,11 @@ protected void onResume() {
     NLog.follow(this);
 }
 ```
+
+### 标准事件
+
+|事件名         |说明               |备注|
+|--------------|-------------------|---|
+|createSession |会话启动时触发       |   |
+|follow        |activity生命周期变化 |   |
+|destroySession|会话销毁时触发       |   |
