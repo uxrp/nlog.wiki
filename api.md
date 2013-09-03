@@ -19,10 +19,11 @@ public void init(Context context, Object... params)
 | --------------- | -------------------| ------|------:|-------|
 | ruleUrl         | 云端策略存放的路径     |       |null   |       |
 | ruleExpires     | 策略文件过期时间       |天     | 2     |       |
+| childPackages   | 主动打开的第三方应用集 |String |       |      |
 | onlywifi        | 只在wifi环境下发送    |bool   | false |       |
 | sendMaxLength   | 单次发送最大的包长度   |KB     | 200   |2-500 |
-| sendInterval    | 重发数据周期          |秒     | 120   |30-600 |
-| sendIntervalWifi| 在wifi环境下的重发周期 |秒     | 60    |30-600 |
+| sendInterval    | 重发数据周期          |秒     | 120   |1-600 |
+| sendIntervalWifi| 在wifi环境下的重发周期 |秒     | 60    |1-600 |
 | sessionTimeout  | 会话超时时间          |秒     | 30    |30-120 |
 | storageExpires  | 离线数据过期时间       |天     | 10    |2-30  |
 | sampleRate      | 各个Tracker的抽样率   |浮点数  |[1...] |0-1    |
@@ -142,4 +143,4 @@ protected void onResume() {
 |destroySession|会话销毁时触发       |              |
 |follow        |activity生命周期变化 |              |
 |report        |数据上报时触发       |可对上报数据加工|
-
+|upgrade       |应用升/降级          |应用版本号变化 |
